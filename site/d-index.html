@@ -888,6 +888,10 @@ body{background:#e6dcc9}
 .pg header .nm,.pg header .nm a,.pg header>div>a{width:fit-content}
 /* ---------- WORKS: TITLE ON TOP ---------- */
 @media (min-width:1001px){.pg .ws{display:block}.pg .wkh{position:relative;top:auto;padding:0 0 var(--s4)}}
+/* the stamps shine and hop one after the other, until someone picks one */
+@media (prefers-reduced-motion:no-preference){.pg[data-see]:not([data-hold],[data-done]) .tray .pt i{background-image:linear-gradient(110deg,transparent 45%,rgba(255,244,230,.95) 50%,transparent 55%);background-size:300% 100%;background-position:100% 0;background-repeat:no-repeat;animation:shn 3.6s var(--hw,0s) ease-in-out 8,hop 3.6s var(--hw,0s) ease-in-out 8}.pg .tray .pt:nth-child(2){--hw:.18s}.pg .tray .pt:nth-child(3){--hw:.36s}.pg .tray .pt:nth-child(4){--hw:.54s}}
+@keyframes shn{0%,8%{background-position:100% 0}34%,100%{background-position:0 0}}
+@keyframes hop{0%,30%,100%{transform:none}8%{transform:translateY(-7px) rotate(-10deg) scale(1.08)}16%{transform:translateY(0) rotate(6deg)}23%{transform:rotate(-3deg)}}
 </style>
 </helmet>
 <div class="{{ pgc }}" id="top" ref="{{ root }}" style="background-color: #FAF2E5">
@@ -1039,7 +1043,7 @@ class Component extends DCLogic {
     const pg = this.el, ft = pg.querySelector('.ft'), st = pg.querySelector('.stl'), gh = pg.querySelector('.gho'), off = this.stOff = [];
     const on = (t, n, f, o) => { t.addEventListener(n, f, o); off.push(() => t.removeEventListener(n, f, o)); };
     let q = 0;
-    const step = () => { q = 0; const r = ft.getBoundingClientRect(); if ((r.bottom < 0 || r.top > innerHeight) && this.stDrop) this.stDrop(); };
+    const step = () => { q = 0; const r = ft.getBoundingClientRect(); pg.toggleAttribute('data-see', r.bottom > 0 && r.top < innerHeight * .7); if ((r.bottom < 0 || r.top > innerHeight) && this.stDrop) this.stDrop(); };
     const ask = () => { if (!q) q = requestAnimationFrame(step); }; on(window, 'scroll', ask, { capture: true, passive: true }); on(window, 'resize', ask); step();
     // 2. the tools: a pattern, an ink, undo and clear. A second click on the chosen stamp puts it back
     const ink = { k: '#1c1a17', r: '#a8232d', o: '#b07a1e', b: '#2c4a7c' }; let pt = 'dia', c = 'r', hold = false; const all = [];
