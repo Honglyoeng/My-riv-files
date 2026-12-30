@@ -1,5 +1,5 @@
 {
- "cleanUrls": true,
+ "cleanUrls": false,
  "trailingSlash": false,
  "rewrites": [
   {
@@ -11,7 +11,7 @@
      "value": ".*(iPhone|iPod|Android.*Mobile|Windows Phone).*"
     }
    ],
-   "destination": "/m-index"
+   "destination": "/m-index.html"
   },
   {
    "source": "/hospital-welcome-box",
@@ -22,7 +22,7 @@
      "value": ".*(iPhone|iPod|Android.*Mobile|Windows Phone).*"
     }
    ],
-   "destination": "/m-hospital-welcome-box"
+   "destination": "/m-hospital-welcome-box.html"
   },
   {
    "source": "/school-toilet-call-system",
@@ -33,7 +33,7 @@
      "value": ".*(iPhone|iPod|Android.*Mobile|Windows Phone).*"
     }
    ],
-   "destination": "/m-school-toilet-call-system"
+   "destination": "/m-school-toilet-call-system.html"
   },
   {
    "source": "/the-double-counter",
@@ -44,7 +44,7 @@
      "value": ".*(iPhone|iPod|Android.*Mobile|Windows Phone).*"
     }
    ],
-   "destination": "/m-the-double-counter"
+   "destination": "/m-the-double-counter.html"
   },
   {
    "source": "/about",
@@ -55,27 +55,27 @@
      "value": ".*(iPhone|iPod|Android.*Mobile|Windows Phone).*"
     }
    ],
-   "destination": "/m-about"
+   "destination": "/m-about.html"
   },
   {
    "source": "/",
-   "destination": "/d-index"
+   "destination": "/d-index.html"
   },
   {
    "source": "/hospital-welcome-box",
-   "destination": "/d-hospital-welcome-box"
+   "destination": "/d-hospital-welcome-box.html"
   },
   {
    "source": "/school-toilet-call-system",
-   "destination": "/d-school-toilet-call-system"
+   "destination": "/d-school-toilet-call-system.html"
   },
   {
    "source": "/the-double-counter",
-   "destination": "/d-the-double-counter"
+   "destination": "/d-the-double-counter.html"
   },
   {
    "source": "/about",
-   "destination": "/d-about"
+   "destination": "/d-about.html"
   }
  ],
  "headers": [
