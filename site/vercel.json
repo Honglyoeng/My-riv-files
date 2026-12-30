@@ -56,6 +56,26 @@
     }
    ],
    "destination": "/m-about"
+  },
+  {
+   "source": "/",
+   "destination": "/d-index"
+  },
+  {
+   "source": "/hospital-welcome-box",
+   "destination": "/d-hospital-welcome-box"
+  },
+  {
+   "source": "/school-toilet-call-system",
+   "destination": "/d-school-toilet-call-system"
+  },
+  {
+   "source": "/the-double-counter",
+   "destination": "/d-the-double-counter"
+  },
+  {
+   "source": "/about",
+   "destination": "/d-about"
   }
  ],
  "headers": [
