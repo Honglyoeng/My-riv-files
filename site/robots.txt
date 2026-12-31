@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://honglyoeng.vercel.app/sitemap.xml
