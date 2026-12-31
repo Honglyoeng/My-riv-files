@@ -532,6 +532,10 @@ header nav{gap:18px}
 .bpz{overflow:auto;display:grid;place-items:center}.bpz:focus-visible{outline:2px solid var(--red);outline-offset:-3px}.bpg{position:relative}.pg .bpg .bpi{position:absolute;left:0;top:0;min-width:0;transform-origin:0 0}.bpz.can{cursor:zoom-in}.bpz.big{cursor:zoom-out;place-items:start}
 .pg .bpd .bp tr>:first-child{position:static;width:124px;padding-left:16px}.pg .bpd .bp .lo>:first-child{background:linear-gradient(rgba(28,26,23,.05),rgba(28,26,23,.05))}.pg .bpd .bp .ln2>:first-child{width:auto}
 /* blueprint end */
+/* space between sections */
+.pg .bdy .s+.s:not(.cont),.pg .im .pt .bdy .s:first-child:not(.cont){margin-top:clamp(80px,8.4vw,120px)}
+.pg .bdy .s+.s:not(.cont):not(.prob),.pg .im .pt .bdy .s:first-child:not(.cont):not(.prob){padding-top:clamp(56px,5.6vw,80px)}
+/* space end */
 </style>
 </helmet>
 <div class="pg" id="top" data-parts="1" ref="{{ root }}">

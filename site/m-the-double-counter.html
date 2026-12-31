@@ -478,6 +478,10 @@ header nav{gap:18px}
 .pg .toc .ts button:focus-visible{outline-offset:-2px}}
 @media (prefers-reduced-motion:reduce){.pg .toc .ts,.pg .toc .now>.ts{transition:none}}
 /* subsections end */
+/* space between sections */
+.pg .bdy .s+.s:not(.cont),.pg .im .pt .bdy .s:first-child:not(.cont){margin-top:clamp(80px,8.4vw,120px)}
+.pg .bdy .s+.s:not(.cont):not(.prob),.pg .im .pt .bdy .s:first-child:not(.cont):not(.prob){padding-top:clamp(56px,5.6vw,80px)}
+/* space end */
 </style>
 </helmet>
 <div class="pg" id="top" data-parts="1" ref="{{ root }}">

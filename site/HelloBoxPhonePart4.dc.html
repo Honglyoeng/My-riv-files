@@ -456,6 +456,10 @@ header nav{gap:18px}
 @media (max-width:700px){.pg .s>.ia.bk{padding:var(--s2)}.pg .bk{--h:max(240px,100svh - 330px);scroll-margin-bottom:72px}.pg .bk .nts{min-height:124px;margin-top:20px}.bk.why2 .nt:not(.no)::before{top:-20px;height:20px}.pg .bk .bvb{margin-top:8px}.pg .bk .bvb span{min-width:4.5em}}
 @media (prefers-reduced-motion:reduce){.bks .sp{transition:none}}
 /* book end */
+/* space between sections */
+.pg .bdy .s+.s:not(.cont),.pg .im .pt .bdy .s:first-child:not(.cont){margin-top:clamp(80px,8.4vw,120px)}
+.pg .bdy .s+.s:not(.cont):not(.prob),.pg .im .pt .bdy .s:first-child:not(.cont):not(.prob){padding-top:clamp(56px,5.6vw,80px)}
+/* space end */
 </style>
 </helmet>
 <div class="pg pt" ref="{{ root }}">
