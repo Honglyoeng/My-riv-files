@@ -80,6 +80,10 @@
   {
    "source": "/privacy",
    "destination": "/privacy.html"
+  },
+  {
+   "source": "/resume",
+   "destination": "/resume.html"
   }
  ],
  "headers": [
