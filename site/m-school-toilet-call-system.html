@@ -525,6 +525,12 @@ header nav{gap:18px}
 .pg .bp .bfr .cd{background:#f3dad3;border-color:var(--red)}
 .pg .bpk i{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;background:#d5e5d5;border:1px solid var(--good)}
 @media(max-width:699px){.pg .bpi{min-width:800px}.pg .bp tr>:first-child{position:sticky;left:0;width:92px;padding-left:10px;background:var(--key);z-index:1}.pg .bp .lo>:first-child{background:#f4efe6}.pg .bp .ln2>:first-child{position:static;width:auto;padding:20px 10px 0;background:linear-gradient(rgba(28,26,23,.05),rgba(28,26,23,.05)) 0 21px no-repeat}.pg .bp .ln2 span{width:auto}}
+.pg .bpo{display:inline-flex;align-items:center;gap:10px;margin-top:var(--s2)}
+.pg .bpd{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;background:var(--key);color:var(--ink)}.bpd::backdrop{background:var(--key)}
+.pg .bpd[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;min-height:76px;box-sizing:border-box;padding:12px 76px 12px 24px}.pg .bph h3{margin:0;font:600 var(--body)/var(--body-l) 'Kantumruy Pro',system-ui,sans-serif}.pg .bph p{margin:0;font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif}
+.bpz{overflow:auto;display:grid;place-items:center}.bpz:focus-visible{outline:2px solid var(--red);outline-offset:-3px}.bpg{position:relative}.pg .bpg .bpi{position:absolute;left:0;top:0;min-width:0;transform-origin:0 0}.bpz.can{cursor:zoom-in}.bpz.big{cursor:zoom-out;place-items:start}
+.pg .bpd .bp tr>:first-child{position:static;width:124px;padding-left:16px}.pg .bpd .bp .lo>:first-child{background:linear-gradient(rgba(28,26,23,.05),rgba(28,26,23,.05))}.pg .bpd .bp .ln2>:first-child{width:auto}
 /* blueprint end */
 </style>
 </helmet>
@@ -689,10 +695,10 @@ class Component extends DCLogic {
   // the labels are the headings of the page, so a changed heading changes the list
   // the arrows of the service blueprint. They are measured from the cards, so they follow the text
   bpOn() {
-    const w = this.el.querySelector('.bpi'); if (!w) return;
+    const w0 = this.el.querySelector('.bpi'); if (!w0) return;
     const L = ['c1>c2', 'c2>c3', 'c3>c4', 'c4>c5', 'c1>t1', 'c2>t2', 't3>c3', 't4>c4', 't5>c5', 't2>s2', 's2>s3', 's3>t4', 's3>s4', 's4>s5', 's5>t5'];
-    const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('aria-hidden', 'true'); w.append(v);
-    const draw = () => {
+    const draw = (w) => {
+      let v = w.querySelector(':scope>svg'); if (!v) { v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('aria-hidden', 'true'); w.append(v); }
       const o = w.getBoundingClientRect(), z = o.width / w.offsetWidth || 1, at = (n) => { const r = w.querySelector(`[data-n="${n}"]`).getBoundingClientRect(); return { l: (r.left - o.left) / z, r: (r.right - o.left) / z, t: (r.top - o.top) / z, b: (r.bottom - o.top) / z, x: (r.left + r.right - 2 * o.left) / 2 / z, y: (r.top + r.bottom - 2 * o.top) / 2 / z }; };
       v.innerHTML = L.map((k) => {
         const [a, b] = k.split('>').map(at); let d, e;
@@ -703,7 +709,21 @@ class Component extends DCLogic {
         return `<path d="${d}" fill="none" stroke="#1c1a17" stroke-width="1.5"></path><path d="M0 0l5 8h-10z" fill="#1c1a17" transform="translate(${e[0]} ${e[1]}) rotate(${e[2]})"></path>`;
       }).join('');
     };
-    this.bpRo = new ResizeObserver(draw); this.bpRo.observe(w); draw();
+    this.bpRo = new ResizeObserver(() => draw(w0)); this.bpRo.observe(w0); draw(w0);
+    // full screen: the width that makes the text as large as possible while all of the blueprint is in view
+    const o = this.el.querySelector('.bpo'), d = document.createElement('dialog'), root = document.documentElement; d.className = 'bpd'; d.setAttribute('aria-label', 'Service blueprint, full screen');
+    d.innerHTML = '<div class="bph"><h3>How the full service works</h3><p class="bpk"><i></i>New with our kit</p></div><div class="bpz" tabindex="0"><div class="bpg"></div></div><button type="button" class="fx" aria-label="Close full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"></path></svg></button>';
+    this.el.append(d); const g = d.querySelector('.bpg'), z = d.querySelector('.bpz'); let c = null, s = 1, wd = 0, ht = 0, ovf = '';
+    const put = (k) => { c.style.transform = `scale(${k})`; g.style.width = wd * k + 'px'; g.style.height = ht * k + 'px'; };
+    const fit = () => {
+      const W = z.clientWidth - 24, H = z.clientHeight - 16; s = 0; z.classList.remove('big'); c.style.transform = 'none';
+      for (let x = 780; x <= 1900; x += 40) { c.style.width = x + 'px'; const h = c.offsetHeight, k = Math.min(W / x, H / h, 1.5); if (k > s + .004) { s = k; wd = x; ht = h; } }
+      c.style.width = wd + 'px'; draw(c); put(s); z.classList.toggle('can', s < .9);
+    };
+    o.addEventListener('click', () => { const t = innerHeight > 1500; d.style.height = t ? '900px' : ''; d.style.top = t ? Math.max(0, Math.min(o.getBoundingClientRect().top - 100, innerHeight - 900)) + 'px' : ''; c = w0.cloneNode(true); g.replaceChildren(c); ovf = root.style.overflow; root.style.overflow = 'hidden'; d.showModal(); z.focus({ preventScroll: true }); fit(); });
+    d.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.fx')) return d.close(); if (!z.contains(e.target) || !z.classList.contains('can')) return; const r = g.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, b = z.classList.toggle('big'); put(b ? 1 : s); z.scrollTo(x * g.offsetWidth - z.clientWidth / 2, y * g.offsetHeight - z.clientHeight / 2); });
+    d.addEventListener('close', () => { root.style.overflow = ovf || ''; g.replaceChildren(); c = null; o.focus({ preventScroll: true }); });
+    this.bpR = () => { if (c) fit(); }; window.addEventListener('resize', this.bpR);
   }
   tocOn() {
     if (!this.el.querySelector('.toc')) return;
