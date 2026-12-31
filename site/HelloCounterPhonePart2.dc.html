@@ -457,6 +457,18 @@ header nav{gap:18px}
 .pg .s>.dcc{max-width:none;margin:var(--s3) 0 0;font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif;color:var(--cap)}.pg .dcg .rg{background:#fff}.pg .dcg .rg img{object-fit:contain;transform:none;box-sizing:border-box;padding:12px}.pg .dcg .rg:hover img{scale:none;rotate:none}.pg .bdy .prob .qt,.pg .bdy .prob .qt figcaption{color:var(--key)}.pg .s.solu>.sb{margin-top:var(--s5)}
 @media (min-width:1001px){.pg .out.o3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.pg .acts.two{grid-template-columns:minmax(0,1fr)}.dcs *{stroke-width:1.25}.pg .dcx{padding:24px 12px}}
+/* subsections: only the open section shows them, on a wide screen */
+.pg .toc .ts{display:none}
+@media (min-width:1001px){.pg .toc .ts{display:grid;grid-template-rows:0fr;visibility:hidden;border:0;width:auto;transition:grid-template-rows .3s var(--ease),visibility 0s .3s}
+.pg .toc .now>.ts{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s var(--ease),visibility 0s}
+.pg .toc .ts>li{overflow:hidden;min-height:0;padding:0}
+.pg .toc .ts button{min-height:32px;padding:0 var(--s2) 0 32px;font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif;color:var(--cap)}
+.pg .toc .ts button:last-child{margin-bottom:8px}
+.pg .toc .ts button::before{display:none}
+.pg .toc .ts [aria-current]{color:var(--ink);font-weight:600}
+.pg .toc .ts button:focus-visible{outline-offset:-2px}}
+@media (prefers-reduced-motion:reduce){.pg .toc .ts,.pg .toc .now>.ts{transition:none}}
+/* subsections end */
 </style>
 </helmet>
 <div class="pg pt" ref="{{ root }}">
@@ -618,21 +630,24 @@ class Component extends DCLogic {
     const ul = document.createElement('ul'), q = document.createElement('button'); q.type = 'button'; q.className = 'tq'; ul.id = 'toc'; q.setAttribute('aria-expanded', 'false'); q.setAttribute('aria-controls', 'toc');
     q.innerHTML = '<span></span><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>';
     const bs = hs.map((h) => { const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = h.closest('.s').dataset.toc || h.textContent.trim(); l.append(b); ul.append(l); return b; });
+    // the big subsections of a section, if it has two or more
+    const subs = hs.map((h, i) => { const s = [...h.closest('.s').querySelectorAll('[data-sub]')]; if (s.length < 2) return []; const u = document.createElement('ul'), l = document.createElement('li'); u.className = 'ts'; const o = s.map((e) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e.dataset.sub; l.append(b); return { b, i, h: e.querySelector('h3') || e }; }); u.append(l); bs[i].parentNode.append(u); return o; });
     n.replaceChildren(ul, q); let on = -1, hold = 0;
     const show = (o) => { n.classList.toggle('opn', o); q.setAttribute('aria-expanded', String(o)); };
-    const mark = (i) => { if (i === on) return; on = i; bs.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); q.firstChild.textContent = bs[i].textContent; q.setAttribute('aria-label', 'Sections. You are at: ' + bs[i].textContent); };
+    const mark = (i) => { if (i === on) return; on = i; bs.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); bs.forEach((b, k) => b.parentNode.classList.toggle('now', k === i)); q.firstChild.textContent = bs[i].textContent; q.setAttribute('aria-label', 'Sections. You are at: ' + bs[i].textContent); };
+    const markSub = (i, j) => subs[i].forEach((s, k) => k === j ? s.b.setAttribute('aria-current', 'location') : s.b.removeAttribute('aria-current'));
     // the section that is being read. Near the end of the page the reading line moves down, so the last short sections get their turn
     const read = () => {
       const H = innerHeight, m = main.getBoundingClientRect(), fits = pg.offsetHeight <= H + 2;
       n.classList.toggle('see', !fits && hs[0].getBoundingClientRect().top < H * .6 && m.bottom > H * .7); if (!n.classList.contains('see')) show(false);
       if (fits) return mark(0); if (hold) { const t = performance.now(); if (hold > 1 && t - hold > 250) hold = 0; else { hold = t; return; } }
-      const line = Math.max(H * .3, Math.min(H, 2 * H - m.bottom)); let i = 0; hs.forEach((h, k) => { if (h.getBoundingClientRect().top <= line) i = k; }); mark(i);
+      const line = Math.max(H * .3, Math.min(H, 2 * H - m.bottom)); let i = 0; hs.forEach((h, k) => { if (h.getBoundingClientRect().top <= line) i = k; }); mark(i); let j = -1; subs[i].forEach((s, k) => { if (s.h.getBoundingClientRect().top <= line) j = k; }); markSub(i, j);
     };
     const free = () => { hold = 0; }, out = (e) => { if (!n.contains(e.target)) show(false); }, key = (e) => { if (e.key === 'Escape' && n.classList.contains('opn')) { show(false); q.focus(); } else if (!n.contains(e.target)) free(); };
     n.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; if (b === q) return show(!n.classList.contains('opn'));
-      const i = bs.indexOf(b), h = hs[i]; hold = 1; mark(i); show(false); h.tabIndex = -1; h.focus({ preventScroll: true }); // a section starts level with the top of the list: its coloured ground if it has one, or else its title
-      let g = h, top = innerWidth > 1000 ? 112 : 120; while (g !== h.closest('.bdy') && (g === h || getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')) g = g.parentElement;
+      const s = subs.flat().find((x) => x.b === b), i = s ? s.i : bs.indexOf(b), h = s ? s.h : hs[i]; hold = 1; mark(i); markSub(i, s ? subs[i].indexOf(s) : -1); show(false); h.tabIndex = -1; h.focus({ preventScroll: true }); // a section starts level with the top of the list: its coloured ground if it has one, or else its title
+      let g = s ? h.closest('.bdy') : h, top = innerWidth > 1000 ? 112 : 120; while (g !== h.closest('.bdy') && (g === h || getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')) g = g.parentElement;
       const plain = g === h.closest('.bdy'); if (plain && innerWidth > 1000) top += 22 - parseFloat(getComputedStyle(h).lineHeight) / 2;
       let y = 0; for (let n = plain ? h : g; n; n = n.offsetParent) y += n.offsetTop; // not the rectangle: it moves while things rise into place
       scrollTo({ top: y - top, behavior: calm ? 'auto' : 'smooth' });

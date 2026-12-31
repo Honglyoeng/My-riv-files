@@ -430,6 +430,31 @@ header nav{gap:18px}}
 @media (max-width:1100px){.pg .nxt{--q:var(--p)}}
 @media (max-width:700px){.pg .nxt b{font-size:var(--title)}.pg .nxt a{gap:0;max-width:calc(5*var(--q))}.pg .nxt .nr .ab2{margin-right:-1px}}
 .pg .fc dt{font:400 var(--headline)/var(--headline-l) 'Gowun Batang',serif;margin:0 0 8px}
+/* subsections: only the open section shows them, on a wide screen */
+.pg .toc .ts{display:none}
+@media (min-width:1001px){.pg .toc .ts{display:grid;grid-template-rows:0fr;visibility:hidden;border:0;width:auto;transition:grid-template-rows .3s var(--ease),visibility 0s .3s}
+.pg .toc .now>.ts{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s var(--ease),visibility 0s}
+.pg .toc .ts>li{overflow:hidden;min-height:0;padding:0}
+.pg .toc .ts button{min-height:32px;padding:0 var(--s2) 0 32px;font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif;color:var(--cap)}
+.pg .toc .ts button:last-child{margin-bottom:8px}
+.pg .toc .ts button::before{display:none}
+.pg .toc .ts [aria-current]{color:var(--ink);font-weight:600}
+.pg .toc .ts button:focus-visible{outline-offset:-2px}}
+@media (prefers-reduced-motion:reduce){.pg .toc .ts,.pg .toc .now>.ts{transition:none}}
+/* subsections end */
+/* the full book fits in the screen. It starts closed, with a small sign on the cover */
+.pg .s>.ia.bk{padding:var(--s3)}.pg .bk{--h:max(240px,100svh - 316px)}
+.bks .sp{width:min(100%,var(--h)*1.4112);transition:translate .7s cubic-bezier(.45,.05,.3,1)}.bks.one .sp{width:min(100%,var(--h)*.7056)}
+.bks.shut .sp{translate:-25% 0}.bks.back .sp{translate:25% 0}.bks.one .sp{translate:none}
+.hint{position:absolute;top:50%;left:calc(50% + min(25%,var(--h)*.3528) + 24px);translate:0 -50%;display:flex;gap:8px;max-width:170px;color:var(--ink);font:400 var(--small)/20px 'Kantumruy Pro',system-ui,sans-serif;pointer-events:none;transition:opacity var(--fast)}.hint svg{flex:none;margin-top:2px}.bks.go .hint,.bks.one .hint{opacity:0}
+.pg .bk .bvb span{white-space:nowrap}
+.pg .bk .nts{margin-top:24px;min-height:96px}.pg .bk .nt{padding:12px 24px 0 0}.pg .bk .nt+.nt{padding:12px 0 0 24px}.pg .bk .nt p{max-width:none}
+.bk.why2 .nt:not(.no)::before,.bk.why2 .nt+.nt:not(.no)::before{top:-24px;height:24px;left:calc(100% - min(50%,var(--h)*.3528));right:auto}.bk.why2 .nt+.nt:not(.no)::before{left:min(50%,var(--h)*.3528)}
+.pg .bk .nts.sol{grid-template-columns:minmax(0,1fr)}.pg .bk .sol .nt{padding:12px 0 0;text-align:center}.bk.why2 .sol .nt:not(.no)::before{left:50%}
+.pg .bk .bvb button{min-width:88px}.pg .bk .bvb button:disabled{display:none}.pg .bk .bvb{gap:var(--s2)}
+@media (max-width:700px){.pg .s>.ia.bk{padding:var(--s2)}.pg .bk{--h:max(240px,100svh - 330px);scroll-margin-bottom:72px}.pg .bk .nts{min-height:124px;margin-top:20px}.bk.why2 .nt:not(.no)::before{top:-20px;height:20px}.pg .bk .bvb{margin-top:8px}.pg .bk .bvb span{min-width:4.5em}}
+@media (prefers-reduced-motion:reduce){.bks .sp{transition:none}}
+/* book end */
 </style>
 </helmet>
 <div class="pg pt" ref="{{ root }}">
@@ -532,20 +557,20 @@ class Component extends DCLogic {
     };
     const look = (k, b) => { const tall = innerHeight > 1500, r = b.getBoundingClientRect(); d.style.height = tall ? '900px' : ''; d.style.top = tall ? Math.max(0, Math.min(r.top - 300, innerHeight - 900)) + 'px' : ''; cur = k; pos = rot = 0; busy = false; back = b; d.querySelector('h3').textContent = IT[k][0]; d.querySelector('p').textContent = IT[k][1]; ovf = root.style.overflow; root.style.overflow = 'hidden'; d.showModal(); draw(); };
     // the book in the page
-    const bk = pg.querySelector('[data-bk]'), bs = bk.querySelector('.bks'), nts = bk.querySelector('.nts'), bl = bk.querySelector('.bvb span'); let bp = 2, bz = false, b2 = null;
+    const bk = pg.querySelector('[data-bk]'), bs = bk.querySelector('.bks'), nts = bk.querySelector('.nts'), bl = bk.querySelector('.bvb span'); let bp = 0, bz = false, b2 = null;
     const pg1 = (i) => `<div class="pp${i === null ? ' no' : ''}" style="${i === null ? '' : `background-image:url(${S[i]})`}"></div>`, near = () => { const n = b2 ? pair((bp + 1) % 11) : [(bp + 1) % 20]; n.forEach((i) => { if (i !== null) new Image().src = S[i]; }); };
     const note = (i) => i === null ? '<div class="nt no"></div>' : `<div class="nt"><p class="wy">${WY[i][1]}</p></div>`;
-    const bd = () => { const w = pg.clientWidth > 700; if (b2 !== null && w !== b2) bp = w ? Math.ceil(bp / 2) % 11 : pair(bp).find((i) => i !== null); b2 = w; bs.classList.toggle('one', !w); const q = w ? pair(bp) : [bp]; bs.innerHTML = `<div class="sp" role="img" aria-label="The book, open at: ${[...new Set(q.filter((i) => i !== null).map((i) => PG[i]))].join(' and ')}">${q.map(pg1).join('')}</div>`; nts.innerHTML = q.map(note).join(''); bl.textContent = w ? `${bp + 1} of 11` : `${bp + 1} of 20`; near(); };
+    const bd = () => { const w = pg.clientWidth > 700; if (b2 !== null && w !== b2) bp = w ? Math.ceil(bp / 2) % 11 : pair(bp).find((i) => i !== null); b2 = w; bs.classList.toggle('one', !w); bs.classList.remove('go'); const e0 = bp === 0, e1 = bp === (w ? 10 : 19); bs.classList.toggle('shut', e0); bs.classList.toggle('back', e1); nts.classList.toggle('sol', !w || e0 || e1); bk.querySelector('[data-bg="-1"]').disabled = e0; bk.querySelector('[data-bg="1"]').textContent = e0 ? 'Open the book' : e1 ? 'Start again' : 'Next'; const q = w ? pair(bp) : [bp]; bs.innerHTML = `<div class="sp" role="img" aria-label="The book, open at: ${[...new Set(q.filter((i) => i !== null).map((i) => PG[i]))].join(' and ')}">${q.map(pg1).join('')}</div>` + (e0 ? '<div class="hint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M15 8H2M7 3L2 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg><span>Click the book to turn the pages</span></div>' : ''); nts.innerHTML = q.filter((i) => i !== null).map(note).join(''); bl.textContent = e0 ? 'Tap the book, or' : e1 ? 'Back cover' : w ? `${bp} of 9` : `${bp} of 18`; bl.hidden = e0 && w; near(); };
     const bg2 = (v) => {
-      if (bz) return; const n = b2 ? 11 : 20, np = (bp + v + n) % n, sp = bs.firstElementChild; if (!b2 || calm) { bp = np; bd(); if (!calm) bs.firstElementChild.animate([{ transform: `translateX(${v * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+      if (bz) return; const n = b2 ? 11 : 20; if (bp === 0 && v < 0) return; const r0 = bk.getBoundingClientRect(); if (r0.height <= innerHeight && (r0.top < 0 || r0.bottom > innerHeight - (innerWidth > 1000 ? 0 : 72))) scrollBy({ top: bk.getBoundingClientRect().top + bk.offsetHeight / 2 - (innerHeight - (innerWidth > 1000 ? 0 : 72)) / 2, behavior: calm ? 'auto' : 'smooth' }); if (bp === n - 1 && v > 0) { bp = 0; bd(); return; } const np = bp + v, sp = bs.firstElementChild; bs.classList.add('go'); bs.classList.toggle('shut', np === 0); bs.classList.toggle('back', np === n - 1); if (!b2 || calm) { bp = np; bd(); if (!calm) bs.firstElementChild.animate([{ transform: `translateX(${v * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
       const [l, r] = pair(bp), [nl, nr] = pair(np), f = document.createElement('div'); f.className = 'lf'; bz = true; f.style.cssText = v > 0 ? 'left:50%;transform-origin:0 50%' : 'left:0;transform-origin:100% 50%'; f.innerHTML = v > 0 ? pg1(r) + pg1(nl) : pg1(l) + pg1(nr); const side = sp.children[v > 0 ? 1 : 0], ni = v > 0 ? nr : nl; side.outerHTML = pg1(ni); sp.append(f); f.getBoundingClientRect(); f.style.transform = `rotateY(${-180 * v}deg)`; setTimeout(() => { bp = np; bz = false; bd(); }, 720);
     };
     bd(); this.bkRo = new ResizeObserver(() => { if (!bz && (pg.clientWidth > 700) !== b2) bd(); }); this.bkRo.observe(pg);
     this.iac = (e) => {
       const t = e.composedPath ? e.composedPath()[0] : e.target; if (!t.closest) return;
       if (e.type === 'keydown') { if (d.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } else if (bk.contains(t) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); bg2(e.key === 'ArrowRight' ? 1 : -1); } return; }
-      const bn = t.closest('[data-bg]'); if (bn) return bg2(+bn.dataset.bg); if (t.closest('.bks')) return bg2(b2 && e.clientX < bs.getBoundingClientRect().left + bs.getBoundingClientRect().width / 2 ? -1 : 1);
-      if (t.closest('[data-tobook]')) { bk.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); return bk.querySelector('[data-bg="1"]').focus({ preventScroll: true }); }
+      const bn = t.closest('[data-bg]'); if (bn) return bg2(+bn.dataset.bg); if (t.closest('.bks')) return bg2(bp === 0 ? 1 : bp === (b2 ? 10 : 19) ? -1 : b2 && e.clientX < bs.getBoundingClientRect().left + bs.getBoundingClientRect().width / 2 ? -1 : 1);
+      if (t.closest('[data-tobook]')) { scrollBy({ top: bk.getBoundingClientRect().top + bk.offsetHeight / 2 - (innerHeight - (innerWidth > 1000 ? 0 : 72)) / 2, behavior: calm ? 'auto' : 'smooth' }); return bk.querySelector('[data-bg="1"]').focus({ preventScroll: true }); }
       const i = t.closest('button[data-item]'); if (i) return look(i.dataset.item, i); if (t.closest('.bb')) return open(!box.classList.contains('open')); 
       if (d.contains(t)) { const b = t.closest('[data-go]'); if (b) go(+b.dataset.go); else if (t.closest('.fx') || t === st || t === d) d.close(); else if (t.closest('.sp')) go(1); }
     };
@@ -590,21 +615,24 @@ class Component extends DCLogic {
     const ul = document.createElement('ul'), q = document.createElement('button'); q.type = 'button'; q.className = 'tq'; ul.id = 'toc'; q.setAttribute('aria-expanded', 'false'); q.setAttribute('aria-controls', 'toc');
     q.innerHTML = '<span></span><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>';
     const bs = hs.map((h) => { const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = h.closest('.s').dataset.toc || h.textContent.trim(); l.append(b); ul.append(l); return b; });
+    // the big subsections of a section, if it has two or more
+    const subs = hs.map((h, i) => { const s = [...h.closest('.s').querySelectorAll('[data-sub]')]; if (s.length < 2) return []; const u = document.createElement('ul'), l = document.createElement('li'); u.className = 'ts'; const o = s.map((e) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e.dataset.sub; l.append(b); return { b, i, h: e.querySelector('h3') || e }; }); u.append(l); bs[i].parentNode.append(u); return o; });
     n.replaceChildren(ul, q); let on = -1, hold = 0;
     const show = (o) => { n.classList.toggle('opn', o); q.setAttribute('aria-expanded', String(o)); };
-    const mark = (i) => { if (i === on) return; on = i; bs.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); q.firstChild.textContent = bs[i].textContent; q.setAttribute('aria-label', 'Sections. You are at: ' + bs[i].textContent); };
+    const mark = (i) => { if (i === on) return; on = i; bs.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); bs.forEach((b, k) => b.parentNode.classList.toggle('now', k === i)); q.firstChild.textContent = bs[i].textContent; q.setAttribute('aria-label', 'Sections. You are at: ' + bs[i].textContent); };
+    const markSub = (i, j) => subs[i].forEach((s, k) => k === j ? s.b.setAttribute('aria-current', 'location') : s.b.removeAttribute('aria-current'));
     // the section that is being read. Near the end of the page the reading line moves down, so the last short sections get their turn
     const read = () => {
       const H = innerHeight, m = main.getBoundingClientRect(), fits = pg.offsetHeight <= H + 2;
       n.classList.toggle('see', !fits && hs[0].getBoundingClientRect().top < H * .6 && m.bottom > H * .7); if (!n.classList.contains('see')) show(false);
       if (fits) return mark(0); if (hold) { const t = performance.now(); if (hold > 1 && t - hold > 250) hold = 0; else { hold = t; return; } }
-      const line = Math.max(H * .3, Math.min(H, 2 * H - m.bottom)); let i = 0; hs.forEach((h, k) => { if (h.getBoundingClientRect().top <= line) i = k; }); mark(i);
+      const line = Math.max(H * .3, Math.min(H, 2 * H - m.bottom)); let i = 0; hs.forEach((h, k) => { if (h.getBoundingClientRect().top <= line) i = k; }); mark(i); let j = -1; subs[i].forEach((s, k) => { if (s.h.getBoundingClientRect().top <= line) j = k; }); markSub(i, j);
     };
     const free = () => { hold = 0; }, out = (e) => { if (!n.contains(e.target)) show(false); }, key = (e) => { if (e.key === 'Escape' && n.classList.contains('opn')) { show(false); q.focus(); } else if (!n.contains(e.target)) free(); };
     n.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; if (b === q) return show(!n.classList.contains('opn'));
-      const i = bs.indexOf(b), h = hs[i]; hold = 1; mark(i); show(false); h.tabIndex = -1; h.focus({ preventScroll: true }); // a section starts level with the top of the list: its coloured ground if it has one, or else its title
-      let g = h, top = innerWidth > 1000 ? 112 : 120; while (g !== h.closest('.bdy') && (g === h || getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')) g = g.parentElement;
+      const s = subs.flat().find((x) => x.b === b), i = s ? s.i : bs.indexOf(b), h = s ? s.h : hs[i]; hold = 1; mark(i); markSub(i, s ? subs[i].indexOf(s) : -1); show(false); h.tabIndex = -1; h.focus({ preventScroll: true }); // a section starts level with the top of the list: its coloured ground if it has one, or else its title
+      let g = s ? h.closest('.bdy') : h, top = innerWidth > 1000 ? 112 : 120; while (g !== h.closest('.bdy') && (g === h || getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')) g = g.parentElement;
       const plain = g === h.closest('.bdy'); if (plain && innerWidth > 1000) top += 22 - parseFloat(getComputedStyle(h).lineHeight) / 2;
       let y = 0; for (let n = plain ? h : g; n; n = n.offsetParent) y += n.offsetTop; // not the rectangle: it moves while things rise into place
       scrollTo({ top: y - top, behavior: calm ? 'auto' : 'smooth' });
@@ -620,7 +648,7 @@ class Component extends DCLogic {
     const h = el.querySelector('header'); let last = -el.getBoundingClientRect().top;
     this.onScroll = () => {
       const y = -el.getBoundingClientRect().top;
-      if (y < 160) h.classList.remove('up'); else if (Math.abs(y - last) > 6) h.classList.toggle('up', y > last); else return;
+      if (y < 160) h.classList.remove('up'); else if (Math.abs(y - last) > 6) h.classList.toggle('up', y > last || (() => { const k = document.querySelector('[data-bk]'), r = k && k.getBoundingClientRect(); return !!r && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; })()); else return;
       last = y;
     };
     window.addEventListener('scroll', this.onScroll, { capture: true, passive: true });
