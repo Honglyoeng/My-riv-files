@@ -597,6 +597,41 @@ header nav{gap:18px}}
 .pg.pg .bdy .wb>*,.pg.pg .bdy .dcx .dcw{max-width:calc((100% - 264px)/12*10 + 216px)}
 }
 /* one grid end */
+/* all at once. Nobody has to wait for an animation: each drawing shows its full story immediately */
+.pg .lg li{animation:none}
+.pg .lg .g-r,.pg .lg .g-f,.pg .lg .g-q{animation:popall 3s ease-in-out infinite;animation-delay:0s!important}
+@keyframes popall{0%,60%,100%{transform:none}30%{transform:scale(1.12)}}
+.pg .op .bx,.pg .op .gr,.pg .op .p-a,.pg .op .p-b,.pg .op .r1,.pg .op .r2,.pg .op .w1,.pg .op .w2,.pg .op .w3{animation:none}
+.pg .l3 .v,.pg .l3 i,.pg .l3 li{animation:none!important}
+.jb .sc .v:not(.s3,.s23,.s34,.s234,.s2345,.s12345,.s1234,.s123,.s345,.s35,.s1235),.ja .sc .v:not(.s4,.s34,.s45,.s234,.s2345,.s12345,.s1234,.s345,.s24){opacity:0}
+.pg .parts i,.pg .ten svg,.pg .old svg *{animation:none!important;transition-delay:0s!important}
+.pg .rv{transition-delay:0s}
+.pg .wb.on .ink{transition:clip-path .8s linear}
+.pg .cn-1 .cn-a,.pg .cn-1 .cn-b,.pg .cn-1 .cn-s,.pg .cn-1 .cn-x,.pg .cn-1 .cn-y{animation-delay:0s}
+.pg .dcw.dop .dcl circle,.pg .dcw.dop .dcl path,.pg .dcw.dop li,.pg .dop .dcn,.pg .dop .kdc .kbl{transition-delay:0s}
+/* the graphs: all steps, all questions and the full line together */
+.pg .gf{--t:104px;padding-left:128px}
+.pg .gf-d{display:none}
+.pg .gf-p>svg.gf-c{transition:clip-path .8s ease-out}
+.pg .gf li .gst{position:relative;display:block;padding:calc(var(--t) + var(--h) + 20px) 0 0;text-align:center}
+.pg .gf li.on::after{top:0;height:calc(var(--t) - 14px + var(--n)*var(--h)/100);transition:none}
+.pg.pg .bdy .gf li .gf-q,.pg.pg .bdy .gf li:first-child .gf-q,.pg.pg .bdy .gf li:last-child .gf-q{left:50%;right:auto;translate:-50% 0;box-sizing:border-box;width:calc(100% - 12px);padding:5px 6px;white-space:normal;text-align:center;text-wrap:balance;font-size:var(--small);line-height:20px;z-index:1;transition:none}
+.pg .gf2 .up .gf-o{visibility:hidden}
+/* together: what the box and the whiteboard say at each step, below the same steps */
+@media (min-width:701px){
+.pg.pg .tc{display:block;margin-top:16px;background:none;border:0}
+.pg.pg .tc>div,.pg.pg .tc>div+div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px 0;align-items:start;padding:20px 0;border:0;border-top:1px solid var(--line-2)}
+.pg.pg .tc .c1>div:first-child,.pg.pg .tc .c2>div:first-child{display:contents}
+.pg.pg .tc h4{grid-column:1;grid-row:1/3;margin:0;padding-right:12px}
+.pg.pg .tc .stk{grid-column:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pg.pg .tc .stk>[data-s]{grid-area:auto;visibility:visible;padding:0 8px;text-align:center}
+.pg.pg .tc .c1>.stk{grid-row:1}.pg.pg .tc .c1>div>.stk{grid-row:2}
+.pg.pg .tc .pcs{height:96px;gap:6px}.pg.pg .tc .pcs>img{max-height:96px;max-width:62%}
+.pg.pg .tc p{font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif;text-wrap:pretty}
+.pg.pg .tc .c2>.pcs{display:none}
+}
+.pg .l6 .pz{display:none!important}
+/* all at once end */
 </style>
 </helmet>
 <div class="pg" id="top" data-parts="1" ref="{{ root }}">
@@ -623,41 +658,31 @@ class Component extends DCLogic {
   linesOn() {
     const pg = this.el; this.lps = []; this.fls = [];
     this.jc = (e) => { const t = e.composedPath ? e.composedPath()[0] : e.target; if (!t.closest || !t.closest('[data-pz]')) return; const o = pg.classList.toggle('hush'); pg.querySelectorAll('.pz').forEach((b) => b.setAttribute('aria-label', o ? 'Play the animations' : 'Pause the animations')); this.lps.forEach((f) => f(o)); }; pg.addEventListener('click', this.jc);
-    const all = () => pg.querySelectorAll('[data-gf]').forEach((c) => { if (this.gfs.has(c)) return; this.gfs.add(c); this.flOn(c); }); this.gfs = new WeakSet(); all();
+    const all = () => pg.querySelectorAll('[data-gf]').forEach((c) => { if (this.gfs.has(c)) return; this.gfs.add(c); this.flAll(c); }); this.gfs = new WeakSet(); all();
     // an edit on the canvas can put a new copy of a graph on the page: that one has to start too
     const mo = new MutationObserver(all); mo.observe(pg, { childList: true, subtree: true }); this.fls.push(() => mo.disconnect());
   }
-  flOn(c) {
-    const v = c.dataset.gf.split(' ').map(Number), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, two = c.classList.contains("gf2"), box = two && c.parentNode.querySelector('[data-tb]'), REST = two ? 3600 : 2200, GO = 2400; let at = 0, k = 0, last = 0, raf = 0, off = false, seen = false, on = -1;
-    // the height of the line between two steps, the same curve as the drawing
-    const y = (p) => { const i = Math.min(4, Math.floor(p)), f = p - i; let a = 0, b = 1; for (let n = 0; n < 18; n++) { const t = (a + b) / 2; if (1.5 * t * (1 - t) + t * t * t < f) a = t; else b = t; } return v[i] + (v[i + 1] - v[i]) * a * a * (3 - 2 * a); };
-    const put = (p) => { const h = y(p); c.style.setProperty('--x', (p + .5) / 6 * 100 + '%'); c.style.setProperty('--v', h.toFixed(2)); c.classList.toggle('hi', h < 50); };
-    const ask = (i) => { if (i === on) return; on = i; c.querySelectorAll('li').forEach((l, n) => { l.classList.toggle('on', n === i); if (i >= 0) { l.classList.toggle('up', n <= i); l.firstChild.setAttribute('aria-pressed', String(n === i)); } }); if (box && i >= 0) this.tgAt(box, i, calm); };
-    const rest = (i) => { at = i; k = 0; put(i); on = -2; ask(i); };
-    const go = (now) => { raf = 0; if (off || !seen || !c.isConnected) return; k += Math.min(60, now - last); last = now; const r = at === 5 ? REST + 1800 : REST; if (k > r) { if (at === 5) rest(0); else { ask(-1); const f = Math.min(1, (k - r) / GO), e = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f); if (f === 1) rest(at + 1); else put(at + e); } } raf = requestAnimationFrame(go); };
-    const run = () => { if (raf || off || !seen || calm) return; last = performance.now(); raf = requestAnimationFrame(go); };
-    const tap = (e) => { const b = e.target.closest && e.target.closest('[data-f]'); if (b) { rest(+b.dataset.f); k = -4000; } }; c.addEventListener('click', tap);
-    rest(3); off = this.el.classList.contains('hush'); let first = true, was = false; if (!calm) c.classList.add('play'); this.lps.push((o) => { off = o; run(); });
-    const io = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen && !was && !calm) { if (first || at === 5) rest(0); first = false; if (k >= 0) k = Math.max(k, (at === 5 ? REST + 1800 : REST) + GO * .28); } was = seen; run(); }, { threshold: .25 }); io.observe(c); this.fls.push(() => { cancelAnimationFrame(raf); io.disconnect(); c.removeEventListener('click', tap); });
+  flAll(c) {
+    // the full graph shows at once. Only the line draws itself, one time
+    c.querySelectorAll('li').forEach((l) => l.classList.add('up', 'on')); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    c.style.setProperty('--x', '0%'); const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); c.style.setProperty('--x', '100%'); }, { threshold: .2 }); io.observe(c); this.fls.push(() => io.disconnect());
   }
   linesOut() { (this.fls || []).forEach((f) => f()); if (this.jc) this.el.removeEventListener('click', this.jc); }
-  // together: at every step the box and the whiteboard answer the question on the graph
-  tgAt(b, i, calm) { const F = [[4.4, 15.6, 91.2, 8.9], [4.4, 25, 45.2, 21], [50.4, 25, 45.2, 21], [4.4, 25, 45.2, 21], [65.9, 47, 29.7, 21], [50.4, 69, 45.2, 19]], inn = (e, d) => { if (!calm) e.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: d, easing: 'ease-out', fill: 'backwards' }); }, f = b.querySelector('.bdd i'); b.querySelectorAll('[data-s]').forEach((e) => { const o = +e.dataset.s === i; e.classList.toggle('on', o); if (o) { e.querySelectorAll('img,p').forEach((m, k) => inn(m, 300 + k * 200)); } }); ['l', 't', 'w', 'h'].forEach((n, k) => f.style.setProperty('--' + n, F[i][k] + '%')); }
   // things rise into place, the pictures drift a little against the scroll, and the question lights up word by word
   moveOn() {
     this.vgOn();
     const pg = this.el, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, still = pg.offsetHeight <= innerHeight + 2 || innerHeight > 3000, h = pg.querySelector('.hmw span'); if (h) h.innerHTML = h.textContent.split(' ').map((w) => '<u>' + w + '</u>').join(' '); const us = h ? [...h.children] : [];
     if (calm || still) { us.forEach((u) => u.classList.add('lit')); return; }
-    const all = [...pg.querySelectorAll('.bdy h2,.tx>div,.sb,.qt,.old,.ns,.nsp,.rls,.rl>li,.opp>li,.acts>li,.why>li,.key>li,.gal>li,.out>li,.dc>li,.s>.ia,.s>.slot,.thx')]; all.forEach((e) => { e.classList.add('rv', 'pre'); if (e.tagName === 'LI') e.style.setProperty('--w', [...e.parentNode.children].indexOf(e) % (e.closest('.gal') ? 2 : 3) * .12 + 's'); });
+    const all = [...pg.querySelectorAll('.bdy h2,.tx>div,.sb,.qt,.old,.ns,.nsp,.rls,.rl>li,.opp>li,.acts>li,.why>li,.key>li,.gal>li,.out>li,.dc>li,.s>.ia,.s>.slot,.thx')]; all.forEach((e) => { e.classList.add('rv', 'pre'); });
     this.mvIo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { this.mvIo.unobserve(e.target); e.target.classList.remove('pre'); } }), { rootMargin: '0px 0px -8% 0px' }); all.forEach((e) => this.mvIo.observe(e));
     const rg = [...pg.querySelectorAll('.rg img')], hero = pg.querySelector('.hero img'); if (hero) hero.parentNode.parentNode.style.overflow = 'hidden'; let t = 0;
-    const go = () => { t = 0; const H = innerHeight; rg.forEach((i) => { const r = i.parentNode.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - H / 2) / H)); i.style.setProperty('--py', (k * 3).toFixed(2)); i.style.setProperty('--ps', (1.07 - .04 * Math.abs(k)).toFixed(3)); }); if (hero) { const y = hero.getBoundingClientRect(); hero.style.scale = Math.max(1, Math.min(1.05, 1.05 - .05 * (H - y.top) / (H * .9))).toFixed(3); } if (!h) return; const q = h.getBoundingClientRect(), n = Math.max(0, Math.min(1, (H * .85 - q.top) / (H * .45))) * us.length; us.forEach((u, i) => { if (i < n) u.classList.add('lit'); }); };
+    const go = () => { t = 0; const H = innerHeight; rg.forEach((i) => { const r = i.parentNode.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - H / 2) / H)); i.style.setProperty('--py', (k * 3).toFixed(2)); i.style.setProperty('--ps', (1.07 - .04 * Math.abs(k)).toFixed(3)); }); if (hero) { const y = hero.getBoundingClientRect(); hero.style.scale = Math.max(1, Math.min(1.05, 1.05 - .05 * (H - y.top) / (H * .9))).toFixed(3); } if (!h) return; const q = h.getBoundingClientRect(), n = Math.max(0, Math.min(1, (H * .85 - q.top) / (H * .45))) * us.length; us.forEach((u, i) => { if (n > 0) u.classList.add('lit'); }); };
     this.mvGo = () => { if (!t) t = requestAnimationFrame(go); }; window.addEventListener('scroll', this.mvGo, { capture: true, passive: true }); window.addEventListener('resize', this.mvGo); go();
   }
   // the graphs on a phone: a step appears when its circle passes the reading line, and it goes away again on the way back up
   vgOn() {
     const pg = this.el, vs = [...pg.querySelectorAll('[data-vg]')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches; if (!vs.length) return; let t = 0;
-    const go = () => { t = 0; const H = innerHeight, all = calm || pg.offsetHeight <= H + 2 || H > 3000, line = H * .62; vs.forEach((v) => { if (!v.offsetHeight) return; [...v.children].forEach((l) => { const r = l.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth || 1, y = r.top + 14 * k; l.classList.toggle('on', all || y < line); l.style.setProperty('--f', all ? 1 : Math.max(0, Math.min(1, (line - y) / r.height)).toFixed(3)); }); }); };
+    const go = () => { t = 0; const H = innerHeight, all = true, line = H * .62; vs.forEach((v) => { if (!v.offsetHeight) return; [...v.children].forEach((l) => { const r = l.getBoundingClientRect(), k = pg.getBoundingClientRect().width / pg.offsetWidth || 1, y = r.top + 14 * k; l.classList.toggle('on', all || y < line); l.style.setProperty('--f', all ? 1 : Math.max(0, Math.min(1, (line - y) / r.height)).toFixed(3)); }); }); };
     this.vgGo = () => { if (!t) t = requestAnimationFrame(go); }; window.addEventListener('scroll', this.vgGo, { capture: true, passive: true }); window.addEventListener('resize', this.vgGo); go();
   }
   moveOut() { window.removeEventListener('scroll', this.vgGo, { capture: true }); window.removeEventListener('resize', this.vgGo); if (this.mvIo) this.mvIo.disconnect(); window.removeEventListener('scroll', this.mvGo, { capture: true }); window.removeEventListener('resize', this.mvGo); }
@@ -668,9 +693,9 @@ class Component extends DCLogic {
     const box = pg.querySelector('[data-box]'), bb = box.querySelector('.bb'), its = [...box.querySelectorAll('.it')];
     // the box: the pieces come out of it and go back into it
     const say = (o) => { bb.setAttribute('aria-expanded', String(o)); bb.setAttribute('aria-label', o ? 'Close the box' : 'Open the box'); bb.querySelector('span').textContent = o ? 'Close the box' : 'Open the box'; };
-    const fly = (out) => { const tr = bb.querySelector('.tr'), c = tr.getBoundingClientRect(), k = c.width / tr.offsetWidth || 1, up = c.height * .75 / k; return its.map((e, i) => { const th = e.querySelector('.th'), r = th.getBoundingClientRect(), x = (c.left + c.width / 2 - r.left - r.width / 2) / k, y = (c.top + c.height / 2 - r.top - r.height / 2) / k, z = Math.min(.8, c.height * .8 / r.height, c.width * .8 / r.width), t = i % 2 ? 7 : -7; const f = [{ opacity: 0, transform: `translate(${x}px,${y}px) scale(${z * .6}) rotate(0deg)`, easing: 'ease-out' }, { offset: .12, opacity: 1, transform: `translate(${x}px,${y}px) scale(${z * .7}) rotate(0deg)`, easing: 'cubic-bezier(.3,0,.4,1)' }, { offset: .45, opacity: 1, transform: `translate(${x * .82}px,${y - up}px) scale(${z}) rotate(${t}deg)`, easing: 'cubic-bezier(.4,0,.1,1)' }, { opacity: 1, transform: 'translate(0px,0px) scale(1) rotate(0deg)' }]; e.style.zIndex = out ? 9 - i : i + 4; e.querySelector('span').animate(out ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: out ? 300 : 150, delay: out ? 1700 + i * 190 : 0, fill: out ? 'backwards' : 'forwards' }); return th.animate(f, { duration: out ? 1250 : 700, delay: (out ? 650 : 0) + i * (out ? 190 : 50), direction: out ? 'normal' : 'reverse', fill: 'both' }); }); };
+    const fly = (out) => { const tr = bb.querySelector('.tr'), c = tr.getBoundingClientRect(), k = c.width / tr.offsetWidth || 1, up = c.height * .75 / k; return its.map((e, i) => { const th = e.querySelector('.th'), r = th.getBoundingClientRect(), x = (c.left + c.width / 2 - r.left - r.width / 2) / k, y = (c.top + c.height / 2 - r.top - r.height / 2) / k, z = Math.min(.8, c.height * .8 / r.height, c.width * .8 / r.width), t = i % 2 ? 7 : -7; const f = [{ opacity: 0, transform: `translate(${x}px,${y}px) scale(${z * .6}) rotate(0deg)`, easing: 'ease-out' }, { offset: .12, opacity: 1, transform: `translate(${x}px,${y}px) scale(${z * .7}) rotate(0deg)`, easing: 'cubic-bezier(.3,0,.4,1)' }, { offset: .45, opacity: 1, transform: `translate(${x * .82}px,${y - up}px) scale(${z}) rotate(${t}deg)`, easing: 'cubic-bezier(.4,0,.1,1)' }, { opacity: 1, transform: 'translate(0px,0px) scale(1) rotate(0deg)' }]; e.style.zIndex = out ? 9 - i : i + 4; e.querySelector('span').animate(out ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: out ? 300 : 150, delay: out ? 700 : 0, fill: out ? 'backwards' : 'forwards' }); return th.animate(f, { duration: out ? 900 : 600, delay: out ? 150 : 0, direction: out ? 'normal' : 'reverse', fill: 'both' }); }); };
     let fl = [], tm = 0; const drop = () => { fl.forEach((a) => a.cancel()); fl = []; };
-    const open = (o) => { clearTimeout(tm); drop(); say(o); if (o) { box.classList.add('open'); if (!calm) { fl = fly(true); fl.at(-1).onfinish = drop; } return; } if (calm) return box.classList.remove('open'); fl = fly(false); tm = setTimeout(() => { box.classList.remove('open'); drop(); its.forEach((e) => e.querySelector('span').getAnimations().forEach((a) => a.cancel())); }, 1080); };
+    const open = (o) => { clearTimeout(tm); drop(); say(o); if (o) { box.classList.add('open'); if (!calm) { fl = fly(true); fl.at(-1).onfinish = drop; } return; } if (calm) return box.classList.remove('open'); fl = fly(false); tm = setTimeout(() => { box.classList.remove('open'); drop(); its.forEach((e) => e.querySelector('span').getAnimations().forEach((a) => a.cancel())); }, 620); };
     // the whiteboard, a loop of 14 seconds
     const wb = pg.querySelector('[data-board]'), li = [...wb.querySelectorAll('.wst li')], sl = [...wb.querySelectorAll('.bd .mg')], my = [...wb.querySelectorAll('.try .mg')]; let wt = [], won = false, wof = false, mv = [];
     const now = (i) => li.forEach((l, k) => l.classList.toggle('now', k === i)), face = (m, i) => { m.style.setProperty('--mx', i % 5 * 25 + '%'); m.style.setProperty('--my', (i / 5 | 0) * 100 + '%'); };
@@ -678,7 +703,7 @@ class Component extends DCLogic {
     const lay = (s, i) => { face(s, i); s.classList.remove('off'); s.classList.add('fl'); my[i].classList.add('up'); hop(s, i); }, swap = (s, i, j) => { hop(s, i, true).onfinish = () => { my[i].classList.remove('up'); lay(s, j); }; };
     const stop = () => { wt.forEach(clearTimeout); wt = []; mv.forEach((n) => { n.onfinish = null; n.cancel(); }); mv = []; }, clean = () => { stop(); wb.classList.remove('on'); my.forEach((m) => m.classList.remove('up')); sl.forEach((m) => { m.classList.add('off'); m.classList.remove('fl'); }); now(-1); };
     const full = () => { stop(); wb.classList.add('on'); my.forEach((m) => m.classList.remove('up')); sl.forEach((s, k) => { const i = [3, 6, 7][k]; face(s, i); s.classList.remove('off'); s.classList.add('fl'); my[i].classList.add('up'); }); now(-1); };
-    const play = () => { clean(); [[300, () => { now(0); wb.classList.add('on'); }], [4600, () => { now(1); lay(sl[0], 3); }], [5300, () => lay(sl[1], 6)], [6000, () => lay(sl[2], 7)], [8600, () => { now(2); swap(sl[1], 6, 4); }], [10600, () => swap(sl[2], 7, 8)], [14600, play]].forEach(([t, f]) => wt.push(setTimeout(f, t))); };
+    const play = () => { clean(); wt.push(setTimeout(() => { wb.classList.add('on'); [3, 6, 7].forEach((i, k) => lay(sl[k], i)); }, 60)); };
     if (calm) { full(); wb.classList.remove('auto'); } else { full(); this.wbIo = new IntersectionObserver((es) => { const s = es[es.length - 1].isIntersecting; if (s === won) return; won = s; if (s && !wof) play(); else full(); }, { threshold: .35 }); this.wbIo.observe(wb.querySelector('.bd')); this.lps.push((o) => { wof = o; if (o || !won) full(); else play(); }); }
     // both start when they come into view, once
     if (still || calm) { box.classList.add('open'); } else {
@@ -731,7 +756,7 @@ class Component extends DCLogic {
   // ---------- a picture, full screen ----------
   fullOn() {
     if (!this.el.querySelector('.fs')) return;
-    const pg = this.el, d = pg.querySelector('.fs'), w = d.querySelector('.fsw'), pics = [...pg.querySelectorAll('.pv img,main .hero img,.ps img,.bdy img:not(.ia *):not(button *)')], root = document.documentElement;
+    const pg = this.el, d = pg.querySelector('.fs'), w = d.querySelector('.fsw'), pics = [...pg.querySelectorAll('.pv img,main .hero img,.ps img,.bdy img:not(.ia *):not(button *):not(.cut)')], root = document.documentElement;
     let img, fit, back, ovf;
     pics.forEach((m) => { m.dataset.full = ''; m.tabIndex = 0; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Open full screen: ' + m.alt); });
     const open = (m) => {
