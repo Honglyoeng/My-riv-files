@@ -486,23 +486,6 @@ header nav{gap:18px}}
 .pg.pg .bdy .s .tx>div,.pg.pg .bdy .s .tx>div p{max-width:none}
 .pg.pg .bdy .s .gf-q{font:400 var(--body)/var(--body-l) 'Gowun Batang',serif}
 /* calm type end */
-/* each part fits about one screen, on a computer */
-@media (min-width:1001px){
-.pg.pg .bdy .s>.a4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.pg.pg .bdy .a4 p,.pg.pg .bdy .s>.bxs+.gal p,.pg.pg .bdy .gy li p{font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif}
-.pg.pg .bdy .a4 h3,.pg.pg .bdy .a4 p{padding-inline:12px}
-.pg.pg .bdy .s>.gy{padding:24px;margin-top:var(--s4)}.pg.pg .bdy .gy>h3{margin-bottom:4px}.pg.pg .bdy .gy .gi{margin:0 0 16px}.pg.pg .bdy .gy ol>li>div:first-child{padding:8px 16px}.pg.pg .bdy .gy ol>li>div:first-child svg{display:block;max-height:180px;margin:0 auto}
-.pg.pg .bdy .gy li section{padding:10px 16px 14px}.pg.pg .bdy .gy .gq{margin-top:16px;gap:4px}
-.pg.pg .bdy .s.jrn .tx,.pg.pg .bdy .s.solu:not(.grn)>.tx{padding-block:32px}
-.pg.pg .bdy .s>.vf{aspect-ratio:2/1}
-.pg.pg .bdy .s>.sb+.g2:not(.pr) .rg{aspect-ratio:1/1}
-.pg.pg .bdy .opp .art.ob{aspect-ratio:8/5}.pg.pg .bdy .rls li{padding-block:12px}
-.pg.pg .bdy .s>.bxs+.gal{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.pg.pg .bdy .s>.wb{padding:24px}.pg.pg .bdy .wb>*{max-width:700px;margin-inline:auto}
-.pg.pg .bdy .thx>.rg{aspect-ratio:16/9}.pg.pg .bdy .thx>.rg img{object-position:50% 0}.pg.pg .bdy .thx+.gal .rg{aspect-ratio:8/5}
-.pg.pg .bdy .dcx{padding-block:16px}.pg.pg .bdy .dcx .dcw{width:100%;max-width:720px;margin-inline:auto}.pg.pg .bdy .dcg .rg{aspect-ratio:8/5}
-.pg.pg .bdy .bpw .bp th,.pg.pg .bdy .bpw .bp td{padding-block:9px}.pg.pg .bdy .bpw .bp tbody th{padding-top:17px}.pg.pg .bdy .bpw .bp .cd{min-height:58px;padding:6px 10px}.pg.pg .bdy .bpw .bp .ln2 td{padding:14px 16px 0;background-position:0 15px}.pg.pg .bdy .bpw .bp .bfr>*{padding-block:14px}.pg.pg .bdy .bpw .bp .bfr th{padding-top:21px}
-}
-/* fit end */
 /* space between sections */
 .pg .bdy .s+.s:not(.cont),.pg .im .pt .bdy .s:first-child:not(.cont){margin-top:clamp(80px,8.4vw,120px)}
 .pg .bdy .s+.s:not(.cont):not(.prob),.pg .im .pt .bdy .s:first-child:not(.cont):not(.prob){padding-top:clamp(56px,5.6vw,80px)}
@@ -514,6 +497,42 @@ header nav{gap:18px}}
 /* the first part of a section belongs to the title above it */
 .pg.pg .bdy .s>.tx+.sb{margin-top:28px;padding-top:0;border-top:0}
 /* space end */
+/* each part fits about one screen, on a computer */
+@media (min-width:1001px){
+.pg.pg .bdy .gy li p{font:400 var(--small)/var(--small-l) 'Kantumruy Pro',system-ui,sans-serif}
+.pg.pg .bdy .s>.gy{padding:24px;margin-top:var(--s4)}.pg.pg .bdy .gy>h3{margin-bottom:4px}.pg.pg .bdy .gy .gi{margin:0 0 16px}.pg.pg .bdy .gy ol>li>div:first-child{padding:8px 16px}.pg.pg .bdy .gy ol>li>div:first-child svg{display:block;max-height:180px;margin:0 auto}
+.pg.pg .bdy .gy li section{padding:10px 16px 14px}.pg.pg .bdy .gy .gq{margin-top:16px;gap:4px}
+.pg.pg .bdy .s.jrn .tx,.pg.pg .bdy .s.solu:not(.grn)>.tx{padding-block:32px}
+.pg.pg .bdy .s>.vf{aspect-ratio:2/1}
+.pg.pg .bdy .s>.sb+.g2:not(.pr) .rg{aspect-ratio:1/1}
+.pg.pg .bdy .opp .art.ob{aspect-ratio:8/5}.pg.pg .bdy .rls li{padding-block:12px}
+.pg.pg .bdy .s>.wb{padding:24px}.pg.pg .bdy .wb>*{max-width:700px;margin-inline:auto}
+.pg.pg .bdy .thx>.rg{aspect-ratio:16/9}.pg.pg .bdy .thx>.rg img{object-position:50% 0}.pg.pg .bdy .thx+.gal .rg{aspect-ratio:8/5}
+.pg.pg .bdy .dcx{padding-block:16px}.pg.pg .bdy .dcx .dcw{width:100%;max-width:720px;margin-inline:auto}.pg.pg .bdy .dcg .rg{aspect-ratio:8/5}
+.pg.pg .bdy .bpw .bp th,.pg.pg .bdy .bpw .bp td{padding-block:9px}.pg.pg .bdy .bpw .bp tbody th{padding-top:17px}.pg.pg .bdy .bpw .bp .cd{min-height:58px;padding:6px 10px}.pg.pg .bdy .bpw .bp .ln2 td{padding:14px 16px 0;background-position:0 15px}.pg.pg .bdy .bpw .bp .bfr>*{padding-block:14px}.pg.pg .bdy .bpw .bp .bfr th{padding-top:21px}
+}
+/* fit end */
+/* one grid. The page has 12 columns with 24px between them: 3 for the menu, 9 for the content.
+   Inside the content, each row is 12, 6 + 6, 4 + 4 + 4, 3 + 3 + 3 + 3, 8 + 4 or 7 + 5 */
+.pg.pg .bdy .s .qt blockquote{max-width:none}
+.pg.pg .bdy .s .hmw{padding:clamp(24px,2.8vw,40px);font:700 var(--headline)/var(--headline-l) 'Gowun Batang',serif}.pg.pg .bdy .s .hmw span{max-width:none;line-height:inherit;text-wrap:pretty}
+.pg.pg .bdy .s>.df+.hmw{margin-top:24px}
+@media (min-width:701px){
+.pg.pg .hd{max-width:none;width:100%}.pg.pg .hd p{max-width:calc(50% - 12px)}
+.pg.pg .bdy .s>.pr .rg{aspect-ratio:auto;height:clamp(200px,21vw,304px)}
+.pg.pg .bdy .s>.gal,.pg.pg .bdy .s>.acts,.pg.pg .bdy .s>.dc,.pg.pg .bdy .s>.kl,.pg.pg .bdy .s>.df,.pg.pg .bdy .s>.why,.pg.pg .bdy .s>.cn,.pg.pg .bdy .s>.out,.pg.pg .bdy .s>.opp,.pg.pg .bdy .gy ol{gap:24px}
+.pg.pg .bdy .s>.pr{grid-template-columns:minmax(0,calc((100% - 264px)/12*7 + 144px)) minmax(0,1fr)}
+}
+@media (min-width:1001px){
+.pg.pg .bdy{grid-template-columns:calc(25% - 18px) minmax(0,1fr)}
+.pg.pg .bdy .s>.nx{grid-template-columns:minmax(0,calc((200% - 24px)/3)) minmax(0,1fr)}
+.pg.pg .bdy .s>.bxs{grid-template-columns:minmax(0,calc((100% - 48px)/3)) minmax(0,1fr);gap:24px}
+.pg.pg .bdy .bxs .r2 .pen{display:flex;flex-direction:column;align-items:flex-end}.pg.pg .bdy .bxs .r2 .pen .th{width:100%}
+.pg.pg .bdy .s>.old{grid-template-columns:calc(33.333% - 30px) minmax(0,1fr)}
+.pg.pg .bdy .jy .l3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+.pg.pg .bdy .wb>*,.pg.pg .bdy .dcx .dcw{max-width:calc((100% - 264px)/12*10 + 216px)}
+}
+/* one grid end */
 </style>
 </helmet>
 <div class="pg pt" ref="{{ root }}">
