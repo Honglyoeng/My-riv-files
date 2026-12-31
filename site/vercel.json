@@ -1,6 +1,13 @@
 {
  "cleanUrls": false,
  "trailingSlash": false,
+ "redirects": [
+  {
+   "source": "/resume",
+   "destination": "/Hongly-Oeng-Resume.pdf",
+   "permanent": false
+  }
+ ],
  "rewrites": [
   {
    "source": "/",
@@ -80,10 +87,6 @@
   {
    "source": "/privacy",
    "destination": "/privacy.html"
-  },
-  {
-   "source": "/resume",
-   "destination": "/resume.html"
   }
  ],
  "headers": [
