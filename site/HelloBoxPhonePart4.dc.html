@@ -609,7 +609,7 @@ class Component extends DCLogic {
   // the labels are the headings of the page, so a changed heading changes the list
   tocOn() {
     if (!this.el.querySelector('.toc')) return;
-    const pg = this.el, n = pg.querySelector('.toc'), main = pg.querySelector('main'), hs = [...pg.querySelectorAll('.bdy .s h2')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const pg = this.el, n = pg.querySelector('.toc'), main = pg.querySelector('main'), hs = [...pg.querySelectorAll('.bdy .s h2')].filter((h) => h.closest('.s').dataset.toc !== ''), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const ul = document.createElement('ul'), q = document.createElement('button'); q.type = 'button'; q.className = 'tq'; ul.id = 'toc'; q.setAttribute('aria-expanded', 'false'); q.setAttribute('aria-controls', 'toc');
     q.innerHTML = '<span></span><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 8.5L8 2l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>';
     const bs = hs.map((h) => { const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = h.closest('.s').dataset.toc || h.textContent.trim(); l.append(b); ul.append(l); return b; });
